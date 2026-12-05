@@ -6,18 +6,30 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
-
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.google.android.material.textfield.TextInputLayout;
 import com.example.bookstore.R;
+import com.example.bookstore.data.AppRepository;
+import com.example.bookstore.model.User;
+import com.example.bookstore.util.AuthHelper;
 import com.example.bookstore.util.ValidationUtil;
 import com.example.bookstore.util.WindowUtil;
-import com.example.bookstore.data.DatabaseHelper;
+import com.google.android.gms.tasks.OnCompleteListener;
+import com.google.android.gms.tasks.Task;
+import com.google.android.material.textfield.TextInputLayout;
+import com.google.firebase.auth.AuthResult;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseAuthUserCollisionException;
+import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.auth.UserProfileChangeRequest;
 
+/**
+ * Màn hình đăng ký: kiểm tra form, tạo tài khoản trên Firebase, rồi tạo hồ sơ cục bộ (tên, số điện thoại).
+ */
 public class RegisterActivity extends AppCompatActivity {
 
     private TextInputLayout tilFullName;
@@ -33,6 +45,8 @@ public class RegisterActivity extends AppCompatActivity {
     private Button btnRegister;
     private TextView tvGoLogin;
 
+    private FirebaseAuth auth;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -40,6 +54,7 @@ public class RegisterActivity extends AppCompatActivity {
         setContentView(R.layout.activity_register);
         WindowUtil.applySystemBarsPadding(findViewById(R.id.main), true);
 
+        auth = AuthHelper.auth();
         initViews();
         setEvents();
     }
@@ -67,7 +82,7 @@ public class RegisterActivity extends AppCompatActivity {
             }
         });
 
-
+        // Màn hình đăng nhập đang nằm dưới trong back stack nên chỉ cần đóng màn hình này
         tvGoLogin.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -85,13 +100,13 @@ public class RegisterActivity extends AppCompatActivity {
         tilConfirmPassword.setError(null);
     }
 
-    // Kiểm tra từng trường theo thứ tự, gặp lỗi thì dừng
+    // Kiểm tra từng trường theo thứ tự, gặp lỗi đầu tiên thì dừng; hợp lệ thì tạo tài khoản Firebase
     private void handleRegister() {
         clearErrors();
 
-        String fullName = edtFullName.getText().toString().trim();
-        String email = edtEmail.getText().toString().trim();
-        String phone = edtPhone.getText().toString().trim();
+        final String fullName = edtFullName.getText().toString().trim();
+        final String email = edtEmail.getText().toString().trim();
+        final String phone = edtPhone.getText().toString().trim();
         String password = edtPassword.getText().toString();
         String confirm = edtConfirmPassword.getText().toString();
 
@@ -131,27 +146,51 @@ public class RegisterActivity extends AppCompatActivity {
             return;
         }
 
-        // Kiểm tra email đã có người dùng chưa
-        DatabaseHelper db = DatabaseHelper.getInstance(this);
-        if (db.isEmailExists(email)) {
-            tilEmail.setError(getString(R.string.error_email_exists));
-            edtEmail.requestFocus();
-            return;
+        btnRegister.setEnabled(false); // tránh bấm hai lần
+        auth.createUserWithEmailAndPassword(email, password)
+                .addOnCompleteListener(this, new OnCompleteListener<AuthResult>() {
+                    @Override
+                    public void onComplete(@NonNull Task<AuthResult> task) {
+                        if (task.isSuccessful()) {
+                            onRegistered(fullName, email, phone);
+                        } else {
+                            btnRegister.setEnabled(true);
+                            showError(task.getException());
+                        }
+                    }
+                });
+    }
+
+    // Tài khoản Firebase đã được tạo: lưu tên vào Firebase, tạo hồ sơ cục bộ rồi về màn hình đăng nhập
+    private void onRegistered(String fullName, String email, String phone) {
+        FirebaseUser firebaseUser = auth.getCurrentUser();
+        if (firebaseUser != null) {
+            firebaseUser.updateProfile(new UserProfileChangeRequest.Builder()
+                    .setDisplayName(fullName).build());
         }
 
-        // Lưu tài khoản vào database
-        long newId = db.insertUser(fullName, email, phone, password);
-        if (newId == -1) {
-            Toast.makeText(this, R.string.msg_register_failed, Toast.LENGTH_LONG).show();
-            return;
+        AppRepository repo = AppRepository.getInstance(this);
+        User local = repo.ensureLocalUser(email, fullName);
+        if (local != null) {
+            String address = local.getAddress() == null ? "" : local.getAddress();
+            repo.updateProfile(local.getId(), fullName, phone, address);
         }
 
-        // Quay về màn hình đăng nhập kèm email để điền sẵn
+        auth.signOut(); // đăng ký xong quay về Login để đăng nhập
         Intent intent = new Intent(RegisterActivity.this, LoginActivity.class);
         intent.putExtra("email", email);
-
+        // CLEAR_TOP: xóa các màn hình nằm trên Login cũ, tránh có hai Login trong back stack
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
         startActivity(intent);
         finish();
+    }
+
+    private void showError(Exception e) {
+        if (e instanceof FirebaseAuthUserCollisionException) {
+            tilEmail.setError(getString(R.string.error_email_exists));
+            edtEmail.requestFocus();
+        } else {
+            Toast.makeText(this, AuthHelper.toMessage(this, e), Toast.LENGTH_LONG).show();
+        }
     }
 }

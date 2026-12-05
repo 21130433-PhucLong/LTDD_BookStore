@@ -1,12 +1,26 @@
 package com.example.bookstore.model;
 
+import androidx.room.Entity;
+import androidx.room.ForeignKey;
+import androidx.room.Ignore;
+import androidx.room.Index;
+import androidx.room.PrimaryKey;
 
+@Entity(tableName = "cart_items",
+        foreignKeys = {
+                @ForeignKey(entity = User.class, parentColumns = "id", childColumns = "userId",
+                        onDelete = ForeignKey.CASCADE),
+                @ForeignKey(entity = Book.class, parentColumns = "id", childColumns = "bookId",
+                        onDelete = ForeignKey.CASCADE)},
+        indices = {@Index(value = {"userId", "bookId"}, unique = true), @Index("bookId")})
 public class CartItem {
 
+    @PrimaryKey(autoGenerate = true)
     private int id;
     private int userId;
     private int bookId;
     private int quantity;
+    @Ignore
     private Book book;
 
     public CartItem() {

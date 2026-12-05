@@ -14,7 +14,7 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
 import com.example.bookstore.R;
-import com.example.bookstore.data.DatabaseHelper;
+import com.example.bookstore.data.AppRepository;
 import com.example.bookstore.model.Category;
 
 import java.util.ArrayList;
@@ -57,7 +57,7 @@ public class CategoryFragment extends Fragment {
         ListView lvCategories = view.findViewById(R.id.lvCategories);
 
         // Đọc thể loại kèm số sách, tạo dòng chữ hiển thị cho từng thể loại
-        final List<Category> categories = DatabaseHelper.getInstance(requireContext()).getCategoriesWithCount();
+        final List<Category> categories = AppRepository.getInstance(requireContext()).getCategoriesWithCount();
         List<String> labels = new ArrayList<>();
         for (Category category : categories) {
             labels.add(getString(R.string.category_label, category.getName(), category.getBookCount()));

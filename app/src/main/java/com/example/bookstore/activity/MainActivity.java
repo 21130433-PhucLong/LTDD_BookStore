@@ -21,7 +21,7 @@ import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.navigation.NavigationBarView;
 
 import com.example.bookstore.R;
-import com.example.bookstore.data.DatabaseHelper;
+import com.example.bookstore.data.AppRepository;
 import com.example.bookstore.fragment.AccountFragment;
 import com.example.bookstore.fragment.CartFragment;
 import com.example.bookstore.fragment.CategoryFragment;
@@ -29,6 +29,8 @@ import com.example.bookstore.fragment.HomeFragment;
 import com.example.bookstore.model.User;
 import com.example.bookstore.util.SessionManager;
 import com.example.bookstore.fragment.AdminFragment;
+import com.example.bookstore.util.AuthHelper;
+import com.google.firebase.auth.FirebaseAuth;
 
 public class MainActivity extends AppCompatActivity implements CategoryFragment.OnCategoryClickListener {
 
@@ -78,7 +80,7 @@ public class MainActivity extends AppCompatActivity implements CategoryFragment.
     // Đọc người dùng hiện tại theo phiên đăng nhập
     private boolean loadCurrentUser() {
         SessionManager session = new SessionManager(this);
-        User user = DatabaseHelper.getInstance(this).getUserById(session.getUserId());
+        User user = AppRepository.getInstance(this).getUserById(session.getUserId());
         if (user == null) {
             session.logout();
             return false;
@@ -225,4 +227,33 @@ public class MainActivity extends AppCompatActivity implements CategoryFragment.
         super.onSaveInstanceState(outState);
         outState.putString(STATE_KEYWORD, searchKeyword);
     }
+
+    // ---------------- Theo dõi trạng thái đăng nhập Firebase ----------------
+
+    // Nếu phiên Firebase mất (đăng xuất, tài khoản bị xóa/khóa...) thì đưa người dùng về màn hình đăng nhập
+    private final FirebaseAuth.AuthStateListener authListener = new FirebaseAuth.AuthStateListener() {
+        @Override
+        public void onAuthStateChanged(@NonNull FirebaseAuth firebaseAuth) {
+            SessionManager session = new SessionManager(MainActivity.this);
+            if (firebaseAuth.getCurrentUser() == null && session.isLoggedIn()) {
+                session.logout();
+                Intent intent = new Intent(MainActivity.this, LoginActivity.class);
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                startActivity(intent);
+            }
+        }
+    };
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        AuthHelper.auth().addAuthStateListener(authListener);
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        AuthHelper.auth().removeAuthStateListener(authListener);
+    }
+
 }

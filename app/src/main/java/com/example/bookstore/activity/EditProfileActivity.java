@@ -11,7 +11,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.material.textfield.TextInputLayout;
 import com.example.bookstore.R;
-import com.example.bookstore.data.DatabaseHelper;
+import com.example.bookstore.data.AppRepository;
 import com.example.bookstore.model.User;
 import com.example.bookstore.util.SessionManager;
 import com.example.bookstore.util.UiUtil;
@@ -26,7 +26,7 @@ public class EditProfileActivity extends AppCompatActivity {
     private EditText edtPhone;
     private EditText edtAddress;
 
-    private DatabaseHelper db;
+    private AppRepository db;
     private int userId;
 
     @Override
@@ -44,7 +44,7 @@ public class EditProfileActivity extends AppCompatActivity {
         edtPhone = findViewById(R.id.edtPhone);
         edtAddress = findViewById(R.id.edtAddress);
 
-        db = DatabaseHelper.getInstance(this);
+        db = AppRepository.getInstance(this);
         userId = new SessionManager(this).getUserId();
 
         // Chỉ điền dữ liệu từ database khi mở mới; xoay màn hình thì giữ chữ đang sửa

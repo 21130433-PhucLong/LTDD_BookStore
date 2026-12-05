@@ -15,7 +15,7 @@ import androidx.appcompat.widget.SwitchCompat;
 
 import com.google.android.material.textfield.TextInputLayout;
 import com.example.bookstore.R;
-import com.example.bookstore.data.DatabaseHelper;
+import com.example.bookstore.data.AppRepository;
 import com.example.bookstore.model.Book;
 import com.example.bookstore.model.Category;
 import com.example.bookstore.util.AdminUtil;
@@ -52,7 +52,7 @@ public class BookEditActivity extends AppCompatActivity {
     private ImageView imgCoverPreview;
     private SwitchCompat swVisible;
 
-    private DatabaseHelper db;
+    private AppRepository db;
     private List<Category> categories;
     private String[] coverNames;
     private int bookId = -1;
@@ -74,7 +74,7 @@ public class BookEditActivity extends AppCompatActivity {
         bookId = getIntent().getIntExtra(EXTRA_BOOK_ID, -1);
         UiUtil.setupBackToolbar(this, bookId == -1 ? R.string.title_add_book : R.string.title_edit_book);
 
-        db = DatabaseHelper.getInstance(this);
+        db = AppRepository.getInstance(this);
         initViews();
         setupSpinners();
 

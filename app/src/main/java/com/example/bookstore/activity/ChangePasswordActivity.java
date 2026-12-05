@@ -6,15 +6,21 @@ import android.widget.EditText;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.google.android.material.textfield.TextInputLayout;
 import com.example.bookstore.R;
-import com.example.bookstore.data.DatabaseHelper;
-import com.example.bookstore.util.SessionManager;
+import com.example.bookstore.util.AuthHelper;
 import com.example.bookstore.util.UiUtil;
 import com.example.bookstore.util.ValidationUtil;
 import com.example.bookstore.util.WindowUtil;
+import com.google.android.gms.tasks.OnCompleteListener;
+import com.google.android.gms.tasks.Task;
+import com.google.android.material.textfield.TextInputLayout;
+import com.google.firebase.FirebaseNetworkException;
+import com.google.firebase.auth.AuthCredential;
+import com.google.firebase.auth.EmailAuthProvider;
+import com.google.firebase.auth.FirebaseUser;
 
 public class ChangePasswordActivity extends AppCompatActivity {
 
@@ -24,13 +30,22 @@ public class ChangePasswordActivity extends AppCompatActivity {
     private EditText edtOld;
     private EditText edtNew;
     private EditText edtConfirm;
+    private View btnSave;
 
-    private DatabaseHelper db;
-    private int userId;
+    private FirebaseUser firebaseUser;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        firebaseUser = AuthHelper.auth().getCurrentUser();
+        // Tài khoản chỉ đăng nhập bằng Google thì không có mật khẩu để đổi
+        if (firebaseUser == null || !AuthHelper.hasPasswordProvider(firebaseUser)) {
+            Toast.makeText(this, R.string.msg_google_only_account, Toast.LENGTH_LONG).show();
+            finish();
+            return;
+        }
+
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_change_password);
         WindowUtil.applySystemBarsPadding(findViewById(R.id.main), false);
@@ -43,11 +58,9 @@ public class ChangePasswordActivity extends AppCompatActivity {
         edtOld = findViewById(R.id.edtOld);
         edtNew = findViewById(R.id.edtNew);
         edtConfirm = findViewById(R.id.edtConfirm);
+        btnSave = findViewById(R.id.btnSave);
 
-        db = DatabaseHelper.getInstance(this);
-        userId = new SessionManager(this).getUserId();
-
-        findViewById(R.id.btnSave).setOnClickListener(new View.OnClickListener() {
+        btnSave.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 changePassword();
@@ -61,7 +74,7 @@ public class ChangePasswordActivity extends AppCompatActivity {
         tilConfirm.setError(null);
 
         String oldPassword = edtOld.getText().toString();
-        String newPassword = edtNew.getText().toString();
+        final String newPassword = edtNew.getText().toString();
         String confirm = edtConfirm.getText().toString();
 
         if (oldPassword.isEmpty()) {
@@ -85,15 +98,44 @@ public class ChangePasswordActivity extends AppCompatActivity {
             return;
         }
 
-        int result = db.changePassword(userId, oldPassword, newPassword);
-        if (result == DatabaseHelper.PW_OK) {
-            Toast.makeText(this, R.string.msg_password_changed, Toast.LENGTH_SHORT).show();
-            finish();
-        } else if (result == DatabaseHelper.PW_WRONG_OLD) {
-            tilOld.setError(getString(R.string.error_wrong_password));
-            edtOld.requestFocus();
-        } else {
-            Toast.makeText(this, R.string.msg_update_failed, Toast.LENGTH_SHORT).show();
-        }
+        btnSave.setEnabled(false);
+        // Bước 1: xác thực lại bằng mật khẩu hiện tại (Firebase yêu cầu cho thao tác nhạy cảm)
+        AuthCredential credential = EmailAuthProvider.getCredential(firebaseUser.getEmail(), oldPassword);
+        firebaseUser.reauthenticate(credential).addOnCompleteListener(this, new OnCompleteListener<Void>() {
+            @Override
+            public void onComplete(@NonNull Task<Void> task) {
+                if (!task.isSuccessful()) {
+                    btnSave.setEnabled(true);
+                    if (task.getException() instanceof FirebaseNetworkException) {
+                        Toast.makeText(ChangePasswordActivity.this, R.string.auth_error_network,
+                                Toast.LENGTH_LONG).show();
+                    } else {
+                        tilOld.setError(getString(R.string.error_wrong_password));
+                        edtOld.requestFocus();
+                    }
+                    return;
+                }
+                // Bước 2: cập nhật mật khẩu mới
+                updatePassword(newPassword);
+            }
+        });
+    }
+
+    private void updatePassword(String newPassword) {
+        firebaseUser.updatePassword(newPassword).addOnCompleteListener(this, new OnCompleteListener<Void>() {
+            @Override
+            public void onComplete(@NonNull Task<Void> task) {
+                btnSave.setEnabled(true);
+                if (task.isSuccessful()) {
+                    Toast.makeText(ChangePasswordActivity.this, R.string.msg_password_changed,
+                            Toast.LENGTH_SHORT).show();
+                    finish();
+                } else {
+                    Toast.makeText(ChangePasswordActivity.this,
+                            AuthHelper.toMessage(ChangePasswordActivity.this, task.getException()),
+                            Toast.LENGTH_LONG).show();
+                }
+            }
+        });
     }
 }

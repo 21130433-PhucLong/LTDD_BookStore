@@ -1,13 +1,25 @@
 package com.example.bookstore.model;
 
+import androidx.room.ColumnInfo;
+import androidx.room.Entity;
+import androidx.room.Index;
+import androidx.room.PrimaryKey;
+
+/**
+ * Mã giảm giá theo phần trăm: giảm discountPercent% giá trị đơn, tối đa maxDiscount,
+ * áp dụng cho đơn từ minOrder, dùng được đến hết ngày expiredAt (yyyy-MM-dd).
+ */
+@Entity(tableName = "vouchers", indices = {@Index(value = {"code"}, unique = true)})
 public class Voucher {
 
+    @PrimaryKey(autoGenerate = true)
     private int id;
     private String code;
     private String description;
     private int discountPercent;
     private long maxDiscount;
     private long minOrder;
+    @ColumnInfo(name = "is_active")
     private boolean active;
     private String expiredAt;
 

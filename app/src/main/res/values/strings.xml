@@ -28,6 +28,7 @@
     <string name="msg_feature_coming">Tính năng đang được phát triển</string>
     <string name="welcome_user">Xin chào, %1$s</string>
     <string name="btn_logout">Đăng xuất</string>
+
     <string name="tab_home">Trang chủ</string>
     <string name="tab_category">Danh mục</string>
     <string name="tab_cart">Giỏ hàng</string>
@@ -44,6 +45,7 @@
     <string name="stock_available">Còn %1$d cuốn</string>
     <string name="stock_out">Hết hàng</string>
     <string name="label_description">Mô tả</string>
+
     <string name="error_login_failed">Email hoặc mật khẩu không đúng</string>
     <string name="error_email_exists">Email này đã được đăng ký</string>
     <string name="msg_register_failed">Đăng ký thất bại, vui lòng thử lại</string>
@@ -222,5 +224,26 @@
     <string name="label_discount">Giảm giá (%1$s)</string>
     <string name="error_order_voucher">Mã giảm giá không còn hợp lệ, vui lòng kiểm tra lại</string>
     <string name="voucher_item_label">%1$s: giảm %2$d%%, tối đa %3$s, đơn từ %4$s</string>
+
+    <string name="btn_stats">Thống kê</string>
+    <string name="title_admin_stats">Thống kê</string>
+    <string name="stats_overview">Tổng quan</string>
+    <string name="stats_revenue">Doanh thu (đơn đã giao)</string>
+    <string name="stats_total_orders">Tổng số đơn</string>
+    <string name="stats_customers">Số khách hàng</string>
+    <string name="stats_books">Số đầu sách</string>
+    <string name="stats_by_status">Đơn hàng theo trạng thái</string>
+    <string name="stats_top_books">Sách bán chạy (đơn đã giao)</string>
+    <string name="stats_by_category">Doanh thu theo thể loại</string>
+    <string name="stats_by_day">Doanh thu theo ngày (7 ngày gần nhất)</string>
+    <string name="stats_empty">Chưa có dữ liệu</string>
+    <string name="stats_quantity_unit">%1$d cuốn</string>
+
+    <string name="auth_error_network">Không có kết nối mạng, vui lòng kiểm tra lại</string>
+    <string name="auth_error_too_many">Bạn thử quá nhiều lần, vui lòng đợi một lúc rồi thử lại</string>
+    <string name="auth_error_disabled">Tài khoản đã bị khóa</string>
+    <string name="auth_error_unknown">Có lỗi xảy ra, vui lòng thử lại</string>
+    <string name="auth_error_profile">Không tạo được hồ sơ người dùng, vui lòng thử lại</string>
+    <string name="msg_google_only_account">Tài khoản đăng nhập bằng Google không có mật khẩu để đổi</string>
 
 </resources>

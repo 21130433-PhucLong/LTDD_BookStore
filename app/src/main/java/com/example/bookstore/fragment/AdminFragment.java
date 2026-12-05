@@ -14,8 +14,9 @@ import androidx.fragment.app.Fragment;
 import com.example.bookstore.R;
 import com.example.bookstore.activity.AdminBookListActivity;
 import com.example.bookstore.activity.OrderListActivity;
-import com.example.bookstore.data.DatabaseHelper;
+import com.example.bookstore.data.AppRepository;
 import com.example.bookstore.model.Order;
+import com.example.bookstore.activity.AdminStatsActivity;
 
 public class AdminFragment extends Fragment {
 
@@ -48,6 +49,13 @@ public class AdminFragment extends Fragment {
                 startActivity(intent);
             }
         });
+
+        view.findViewById(R.id.btnStats).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(new Intent(requireContext(), AdminStatsActivity.class));
+            }
+        });
     }
 
     // Quay về từ màn quản lý đơn thì cập nhật lại số đơn chờ
@@ -55,7 +63,7 @@ public class AdminFragment extends Fragment {
     public void onResume() {
         super.onResume();
         requireActivity().setTitle(R.string.tab_admin);
-        int pending = DatabaseHelper.getInstance(requireContext()).countOrdersByStatus(Order.STATUS_PENDING);
+        int pending = AppRepository.getInstance(requireContext()).countOrdersByStatus(Order.STATUS_PENDING);
         tvPending.setText(getString(R.string.admin_pending_orders, pending));
     }
 }

@@ -20,7 +20,7 @@ import android.content.Intent;
 
 import com.example.bookstore.R;
 import com.example.bookstore.adapter.CartAdapter;
-import com.example.bookstore.data.DatabaseHelper;
+import com.example.bookstore.data.AppRepository;
 import com.example.bookstore.model.CartItem;
 import com.example.bookstore.util.FormatUtil;
 import com.example.bookstore.util.SessionManager;
@@ -45,7 +45,7 @@ public class CartFragment extends Fragment {
     private Button btnCheckout;
     private CartAdapter adapter;
 
-    private DatabaseHelper db;
+    private AppRepository db;
     private int userId;
 
     @Override
@@ -79,7 +79,7 @@ public class CartFragment extends Fragment {
         tvTotal = view.findViewById(R.id.tvTotal);
         btnCheckout = view.findViewById(R.id.btnCheckout);
 
-        db = DatabaseHelper.getInstance(requireContext());
+        db = AppRepository.getInstance(requireContext());
         userId = new SessionManager(requireContext()).getUserId();
 
         adapter = new CartAdapter(requireContext(), new CartAdapter.OnQuantityChangeListener() {

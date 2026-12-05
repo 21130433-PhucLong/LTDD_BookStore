@@ -11,16 +11,23 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.google.android.material.textfield.TextInputLayout;
 import com.example.bookstore.R;
+import com.example.bookstore.util.AuthHelper;
 import com.example.bookstore.util.ValidationUtil;
 import com.example.bookstore.util.WindowUtil;
-import com.example.bookstore.data.DatabaseHelper;
-import com.example.bookstore.model.User;
-import com.example.bookstore.util.SessionManager;
+import com.google.android.gms.tasks.OnCompleteListener;
+import com.google.android.gms.tasks.Task;
+import com.google.android.material.textfield.TextInputLayout;
+import com.google.firebase.auth.AuthResult;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
 
+/**
+ * Màn hình đăng nhập: kiểm tra form, xác thực bằng Firebase, rồi nối với hồ sơ cục bộ.
+ */
 public class LoginActivity extends AppCompatActivity {
 
     private static final String TAG = "LoginActivity";
@@ -34,14 +41,16 @@ public class LoginActivity extends AppCompatActivity {
     private TextView tvForgotPassword;
     private TextView tvGoRegister;
 
+    private FirebaseAuth auth;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_login);
         WindowUtil.applySystemBarsPadding(findViewById(R.id.main), true);
-        Log.d(TAG, "onCreate");
 
+        auth = AuthHelper.auth();
         initViews();
         // Chỉ điền email khi mở mới, không điền lại sau khi xoay màn hình
         if (savedInstanceState == null) {
@@ -62,7 +71,7 @@ public class LoginActivity extends AppCompatActivity {
         tvGoRegister = findViewById(R.id.tvGoRegister);
     }
 
-
+    // Nhận email từ màn hình đăng ký (nếu có) để điền sẵn
     private void showEmailFromRegister() {
         String email = getIntent().getStringExtra("email");
         if (email != null) {
@@ -95,9 +104,13 @@ public class LoginActivity extends AppCompatActivity {
         });
     }
 
-    // Kiểm tra dữ liệu nhập rồi chuyển sang màn hình chính
+    // Khóa nút trong lúc chờ Firebase trả lời để tránh bấm hai lần
+    private void setLoading(boolean loading) {
+        btnLogin.setEnabled(!loading);
+    }
+
+    // Kiểm tra dữ liệu nhập rồi gửi lên Firebase
     private void handleLogin() {
-        // Xóa lỗi của lần kiểm tra trước
         tilEmail.setError(null);
         tilPassword.setError(null);
 
@@ -120,56 +133,32 @@ public class LoginActivity extends AppCompatActivity {
             return;
         }
 
-        // Kiểm tra tài khoản trong database
-        User user = DatabaseHelper.getInstance(this).checkLogin(email, password);
-        if (user == null) {
-            // Một thông báo chung, không cho biết sai email hay sai mật khẩu
-            tilPassword.setError(getString(R.string.error_login_failed));
-            edtPassword.requestFocus();
+        setLoading(true);
+        // Firebase xử lý bất đồng bộ: kết quả trả về trong onComplete
+        auth.signInWithEmailAndPassword(email, password)
+                .addOnCompleteListener(this, new OnCompleteListener<AuthResult>() {
+                    @Override
+                    public void onComplete(@NonNull Task<AuthResult> task) {
+                        setLoading(false);
+                        if (task.isSuccessful()) {
+                            finishLogin(auth.getCurrentUser());
+                        } else {
+                            Log.w(TAG, "Đăng nhập thất bại", task.getException());
+                            tilPassword.setError(AuthHelper.toMessage(LoginActivity.this, task.getException()));
+                        }
+                    }
+                });
+    }
+
+    // Firebase đã xác thực: nối với hồ sơ cục bộ, lưu phiên rồi vào màn hình chính
+    private void finishLogin(FirebaseUser firebaseUser) {
+        boolean ok = AuthHelper.completeLogin(this, firebaseUser, cbRemember.isChecked());
+        if (!ok) {
+            auth.signOut();
+            Toast.makeText(this, R.string.auth_error_profile, Toast.LENGTH_LONG).show();
             return;
         }
-
-        // Lưu phiên đăng nhập
-        new SessionManager(this).saveLogin(user.getId(), cbRemember.isChecked());
-
         startActivity(new Intent(LoginActivity.this, MainActivity.class));
         finish(); // đóng màn hình đăng nhập để Back không quay lại
-    }
-
-
-    @Override
-    protected void onStart() {
-        super.onStart();
-        Log.d(TAG, "onStart");
-    }
-
-    @Override
-    protected void onRestart() {
-        super.onRestart();
-        Log.d(TAG, "onRestart");
-    }
-
-    @Override
-    protected void onResume() {
-        super.onResume();
-        Log.d(TAG, "onResume");
-    }
-
-    @Override
-    protected void onPause() {
-        super.onPause();
-        Log.d(TAG, "onPause");
-    }
-
-    @Override
-    protected void onStop() {
-        super.onStop();
-        Log.d(TAG, "onStop");
-    }
-
-    @Override
-    protected void onDestroy() {
-        super.onDestroy();
-        Log.d(TAG, "onDestroy");
     }
 }

@@ -20,7 +20,7 @@ import androidx.appcompat.app.AlertDialog;
 
 import com.google.android.material.appbar.MaterialToolbar;
 import com.example.bookstore.R;
-import com.example.bookstore.data.DatabaseHelper;
+import com.example.bookstore.data.AppRepository;
 import com.example.bookstore.model.Book;
 import com.example.bookstore.util.FormatUtil;
 import com.example.bookstore.util.ImageUtil;
@@ -184,11 +184,11 @@ public class BookDetailActivity extends AppCompatActivity {
     // Thêm sách vào giỏ của người dùng đang đăng nhập
     private void addToCart() {
         int userId = new SessionManager(this).getUserId();
-        int result = DatabaseHelper.getInstance(this).addToCart(userId, book.getId(), quantity);
+        int result = AppRepository.getInstance(this).addToCart(userId, book.getId(), quantity);
 
-        if (result == DatabaseHelper.ADD_SUCCESS) {
+        if (result == AppRepository.ADD_SUCCESS) {
             Toast.makeText(this, R.string.msg_added_to_cart, Toast.LENGTH_SHORT).show();
-        } else if (result == DatabaseHelper.ADD_EXCEEDS_STOCK) {
+        } else if (result == AppRepository.ADD_EXCEEDS_STOCK) {
             // Trong giỏ đã có sẵn một số cuốn nên tổng vượt tồn kho
             Toast.makeText(this, getString(R.string.msg_exceed_stock, book.getStock()), Toast.LENGTH_LONG).show();
         } else {
@@ -233,7 +233,7 @@ public class BookDetailActivity extends AppCompatActivity {
 
     // Đọc đánh giá từ database và vẽ danh sách; quyết định có hiện nút "Viết đánh giá" hay không
     private void loadReviews() {
-        DatabaseHelper db = DatabaseHelper.getInstance(this);
+        AppRepository db = AppRepository.getInstance(this);
         int userId = new SessionManager(this).getUserId();
 
         List<Review> reviews = db.getReviewsByBook(book.getId());
@@ -268,7 +268,7 @@ public class BookDetailActivity extends AppCompatActivity {
 
     // Hộp thoại chọn số sao và viết nhận xét; đã đánh giá rồi thì điền sẵn để sửa
     private void showReviewDialog() {
-        final DatabaseHelper db = DatabaseHelper.getInstance(this);
+        final AppRepository db = AppRepository.getInstance(this);
         final int userId = new SessionManager(this).getUserId();
         Review existing = db.getUserReview(userId, book.getId());
 

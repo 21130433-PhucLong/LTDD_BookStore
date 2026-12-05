@@ -12,7 +12,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.bookstore.R;
 import com.example.bookstore.adapter.BookGridAdapter;
-import com.example.bookstore.data.DatabaseHelper;
+import com.example.bookstore.data.AppRepository;
 import com.example.bookstore.model.Book;
 import com.example.bookstore.util.SessionManager;
 import com.example.bookstore.util.UiUtil;
@@ -25,7 +25,7 @@ public class WishlistActivity extends AppCompatActivity implements BookGridAdapt
     private RecyclerView rvWishlist;
     private TextView tvEmpty;
     private BookGridAdapter adapter;
-    private DatabaseHelper db;
+    private AppRepository db;
     private int userId;
 
     @Override
@@ -40,7 +40,7 @@ public class WishlistActivity extends AppCompatActivity implements BookGridAdapt
         tvEmpty = findViewById(R.id.tvEmpty);
         WindowUtil.applyBottomInsetPadding(rvWishlist);
 
-        db = DatabaseHelper.getInstance(this);
+        db = AppRepository.getInstance(this);
         userId = new SessionManager(this).getUserId();
 
         adapter = new BookGridAdapter(this, this);

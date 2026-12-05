@@ -10,7 +10,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import android.content.Intent;
 
 import com.example.bookstore.R;
-import com.example.bookstore.data.DatabaseHelper;
+import com.example.bookstore.data.AppRepository;
 import com.example.bookstore.model.Order;
 import com.example.bookstore.util.FormatUtil;
 import com.example.bookstore.util.WindowUtil;
@@ -28,7 +28,7 @@ public class OrderSuccessActivity extends AppCompatActivity {
         WindowUtil.applySystemBarsPadding(findViewById(R.id.main), true);
 
         int orderId = getIntent().getIntExtra(EXTRA_ORDER_ID, -1);
-        Order order = DatabaseHelper.getInstance(this).getOrderById(orderId);
+        Order order = AppRepository.getInstance(this).getOrderById(orderId);
         if (order == null) {
             finish();
             return;

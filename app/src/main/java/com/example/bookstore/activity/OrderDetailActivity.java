@@ -14,7 +14,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.material.textfield.TextInputLayout;
 import com.example.bookstore.R;
-import com.example.bookstore.data.DatabaseHelper;
+import com.example.bookstore.data.AppRepository;
 import com.example.bookstore.model.Order;
 import com.example.bookstore.model.OrderItem;
 import com.example.bookstore.model.User;
@@ -35,7 +35,7 @@ public class OrderDetailActivity extends AppCompatActivity {
     public static final String EXTRA_ORDER_ID = "order_id";
     public static final String EXTRA_ADMIN_MODE = "admin_mode";
 
-    private DatabaseHelper db;
+    private AppRepository db;
     private int userId;
     private int orderId;
     private boolean adminMode;
@@ -74,7 +74,7 @@ public class OrderDetailActivity extends AppCompatActivity {
         UiUtil.setupBackToolbar(this, R.string.title_order_detail);
 
         initViews();
-        db = DatabaseHelper.getInstance(this);
+        db = AppRepository.getInstance(this);
         userId = new SessionManager(this).getUserId();
         orderId = getIntent().getIntExtra(EXTRA_ORDER_ID, -1);
 
@@ -220,9 +220,9 @@ public class OrderDetailActivity extends AppCompatActivity {
 
     private void reportStatusResult(int result) {
         int messageRes;
-        if (result == DatabaseHelper.CHANGE_OK) {
+        if (result == AppRepository.CHANGE_OK) {
             messageRes = R.string.msg_status_changed;
-        } else if (result == DatabaseHelper.CHANGE_INVALID) {
+        } else if (result == AppRepository.CHANGE_INVALID) {
             messageRes = R.string.msg_status_invalid;
         } else {
             messageRes = R.string.msg_update_failed;

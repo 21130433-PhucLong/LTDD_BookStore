@@ -17,7 +17,7 @@ import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 import com.example.bookstore.R;
 import com.example.bookstore.adapter.OrderAdapter;
-import com.example.bookstore.data.DatabaseHelper;
+import com.example.bookstore.data.AppRepository;
 import com.example.bookstore.model.Order;
 import com.example.bookstore.util.AdminUtil;
 import com.example.bookstore.util.SessionManager;
@@ -47,7 +47,7 @@ public class OrderListActivity extends AppCompatActivity {
     private TextView tvEmpty;
     private OrderAdapter adapter;
 
-    private DatabaseHelper db;
+    private AppRepository db;
     private int userId;
     private boolean adminMode;
     private String statusFilter = "";
@@ -75,7 +75,7 @@ public class OrderListActivity extends AppCompatActivity {
         tvEmpty = findViewById(R.id.tvEmpty);
         WindowUtil.applyBottomInsetPadding(lvOrders);
 
-        db = DatabaseHelper.getInstance(this);
+        db = AppRepository.getInstance(this);
         userId = new SessionManager(this).getUserId();
 
         if (savedInstanceState != null) {

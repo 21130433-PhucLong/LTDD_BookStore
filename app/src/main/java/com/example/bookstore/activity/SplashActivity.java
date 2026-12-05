@@ -8,7 +8,8 @@ import android.os.Looper;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.bookstore.R;
-import com.example.bookstore.data.DatabaseHelper;
+import com.example.bookstore.data.AppRepository;
+import com.example.bookstore.util.AuthHelper;
 import com.example.bookstore.util.SessionManager;
 
 public class SplashActivity extends AppCompatActivity {
@@ -34,15 +35,18 @@ public class SplashActivity extends AppCompatActivity {
         handler.postDelayed(goNext, SPLASH_DELAY);
     }
 
-    // Có ghi nhớ đăng nhập và tài khoản vẫn còn trong database thì mới tự đăng nhập
+    // Tự đăng nhập khi: Firebase còn phiên, người dùng đã tick "Ghi nhớ", và hồ sơ cục bộ vẫn còn
     private boolean isAutoLoginValid() {
         SessionManager session = new SessionManager(this);
-        if (session.isRemembered() && session.isLoggedIn()) {
-            if (DatabaseHelper.getInstance(this).getUserById(session.getUserId()) != null) {
+        boolean hasFirebaseSession = AuthHelper.auth().getCurrentUser() != null;
+        if (hasFirebaseSession && session.isRemembered() && session.isLoggedIn()) {
+            if (AppRepository.getInstance(this).getUserById(session.getUserId()) != null) {
                 return true;
             }
         }
-        session.logout(); // không ghi nhớ hoặc tài khoản không còn: xóa phiên cũ
+        // Không ghi nhớ, hết phiên hoặc hồ sơ không còn: đăng xuất sạch ở cả Firebase và app
+        AuthHelper.auth().signOut();
+        session.logout();
         return false;
     }
 

@@ -27,7 +27,7 @@ import com.example.bookstore.R;
 import com.example.bookstore.activity.BookDetailActivity;
 import com.example.bookstore.adapter.BannerAdapter;
 import com.example.bookstore.adapter.BookGridAdapter;
-import com.example.bookstore.data.DatabaseHelper;
+import com.example.bookstore.data.AppRepository;
 import com.example.bookstore.model.Book;
 import com.example.bookstore.model.Category;
 import com.example.bookstore.util.SessionManager;
@@ -53,13 +53,13 @@ public class HomeFragment extends Fragment implements BookGridAdapter.OnBookActi
     private TextView tvResultCount;
     private BookGridAdapter adapter;
 
-    private DatabaseHelper db;
+    private AppRepository db;
     private int userId;
 
     // Điều kiện đang áp dụng cho danh sách
     private String keyword = "";
     private int categoryId = 0; // 0 = tất cả thể loại
-    private int sortMode = DatabaseHelper.SORT_NEWEST;
+    private int sortMode = AppRepository.SORT_NEWEST;
 
     // Hẹn giờ tự chuyển banner
     private final Handler bannerHandler = new Handler(Looper.getMainLooper());
@@ -91,7 +91,7 @@ public class HomeFragment extends Fragment implements BookGridAdapter.OnBookActi
             // Khôi phục điều kiện lọc sau khi xoay màn hình
             keyword = savedInstanceState.getString(STATE_KEYWORD, "");
             categoryId = savedInstanceState.getInt(STATE_CATEGORY, 0);
-            sortMode = savedInstanceState.getInt(STATE_SORT, DatabaseHelper.SORT_NEWEST);
+            sortMode = savedInstanceState.getInt(STATE_SORT, AppRepository.SORT_NEWEST);
         } else if (getArguments() != null) {
             keyword = getArguments().getString(ARG_KEYWORD, "");
             categoryId = getArguments().getInt(ARG_CATEGORY, 0);
@@ -116,7 +116,7 @@ public class HomeFragment extends Fragment implements BookGridAdapter.OnBookActi
         tvEmpty = view.findViewById(R.id.tvEmpty);
         tvResultCount = view.findViewById(R.id.tvResultCount);
 
-        db = DatabaseHelper.getInstance(requireContext());
+        db = AppRepository.getInstance(requireContext());
         userId = new SessionManager(requireContext()).getUserId();
 
         // Lưới 2 cột

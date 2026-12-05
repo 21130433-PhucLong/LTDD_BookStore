@@ -15,7 +15,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.bookstore.R;
 import com.example.bookstore.adapter.BookAdapter;
-import com.example.bookstore.data.DatabaseHelper;
+import com.example.bookstore.data.AppRepository;
 import com.example.bookstore.model.Book;
 import com.example.bookstore.util.AdminUtil;
 import com.example.bookstore.util.UiUtil;
@@ -29,7 +29,7 @@ public class AdminBookListActivity extends AppCompatActivity {
     private EditText edtSearch;
     private TextView tvEmpty;
     private BookAdapter adapter;
-    private DatabaseHelper db;
+    private AppRepository db;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -47,7 +47,7 @@ public class AdminBookListActivity extends AppCompatActivity {
         WindowUtil.applyBottomInsetPadding(findViewById(R.id.contentFrame));
         UiUtil.setupBackToolbar(this, R.string.title_admin_books);
 
-        db = DatabaseHelper.getInstance(this);
+        db = AppRepository.getInstance(this);
         edtSearch = findViewById(R.id.edtSearch);
         tvEmpty = findViewById(R.id.tvEmpty);
         ListView lvBooks = findViewById(R.id.lvBooks);

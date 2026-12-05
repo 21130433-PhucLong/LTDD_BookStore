@@ -1,9 +1,24 @@
 package com.example.bookstore.model;
 
+import androidx.room.ColumnInfo;
+import androidx.room.Entity;
+import androidx.room.ForeignKey;
+import androidx.room.Ignore;
+import androidx.room.Index;
+import androidx.room.PrimaryKey;
+
 import java.io.Serializable;
 
+/**
+ * Sách. Là Entity của Room (bảng books, khóa ngoại tới categories).
+ * Implements Serializable để truyền cả đối tượng qua Intent.
+ */
+@Entity(tableName = "books",
+        foreignKeys = @ForeignKey(entity = Category.class, parentColumns = "id", childColumns = "categoryId"),
+        indices = {@Index("categoryId")})
 public class Book implements Serializable {
 
+    @PrimaryKey(autoGenerate = true)
     private int id;
     private String title;
     private String author;
@@ -14,14 +29,17 @@ public class Book implements Serializable {
     private int sold;            // số lượng đã bán
     private float rating;
     private String description;
-    private String image;
+    private String image;        // tên file ảnh trong drawable
     private int categoryId;
-    private boolean hidden;
+    @ColumnInfo(name = "is_hidden")
+    private boolean hidden;      // sách bị ẩn khỏi khách hàng
+    private String searchText;   // tên + tác giả đã bỏ dấu, dùng để tìm kiếm
     private String createdAt;
 
     public Book() {
     }
 
+    @Ignore
     public Book(int id, String title, String author, String publisher, long price, long originalPrice,
                 int stock, int sold, float rating, String description, String image, int categoryId) {
         this.id = id;
@@ -52,115 +70,48 @@ public class Book implements Serializable {
         return stock > 0;
     }
 
-    public int getId() {
-        return id;
-    }
+    public int getId() { return id; }
+    public void setId(int id) { this.id = id; }
 
-    public void setId(int id) {
-        this.id = id;
-    }
+    public String getTitle() { return title; }
+    public void setTitle(String title) { this.title = title; }
 
-    public String getTitle() {
-        return title;
-    }
+    public String getAuthor() { return author; }
+    public void setAuthor(String author) { this.author = author; }
 
-    public void setTitle(String title) {
-        this.title = title;
-    }
+    public String getPublisher() { return publisher; }
+    public void setPublisher(String publisher) { this.publisher = publisher; }
 
-    public String getAuthor() {
-        return author;
-    }
+    public long getPrice() { return price; }
+    public void setPrice(long price) { this.price = price; }
 
-    public void setAuthor(String author) {
-        this.author = author;
-    }
+    public long getOriginalPrice() { return originalPrice; }
+    public void setOriginalPrice(long originalPrice) { this.originalPrice = originalPrice; }
 
-    public String getPublisher() {
-        return publisher;
-    }
+    public int getStock() { return stock; }
+    public void setStock(int stock) { this.stock = stock; }
 
-    public void setPublisher(String publisher) {
-        this.publisher = publisher;
-    }
+    public int getSold() { return sold; }
+    public void setSold(int sold) { this.sold = sold; }
 
-    public long getPrice() {
-        return price;
-    }
+    public float getRating() { return rating; }
+    public void setRating(float rating) { this.rating = rating; }
 
-    public void setPrice(long price) {
-        this.price = price;
-    }
+    public String getDescription() { return description; }
+    public void setDescription(String description) { this.description = description; }
 
-    public long getOriginalPrice() {
-        return originalPrice;
-    }
+    public String getImage() { return image; }
+    public void setImage(String image) { this.image = image; }
 
-    public void setOriginalPrice(long originalPrice) {
-        this.originalPrice = originalPrice;
-    }
+    public int getCategoryId() { return categoryId; }
+    public void setCategoryId(int categoryId) { this.categoryId = categoryId; }
 
-    public int getStock() {
-        return stock;
-    }
+    public boolean isHidden() { return hidden; }
+    public void setHidden(boolean hidden) { this.hidden = hidden; }
 
-    public void setStock(int stock) {
-        this.stock = stock;
-    }
+    public String getSearchText() { return searchText; }
+    public void setSearchText(String searchText) { this.searchText = searchText; }
 
-    public int getSold() {
-        return sold;
-    }
-
-    public void setSold(int sold) {
-        this.sold = sold;
-    }
-
-    public float getRating() {
-        return rating;
-    }
-
-    public void setRating(float rating) {
-        this.rating = rating;
-    }
-
-    public String getDescription() {
-        return description;
-    }
-
-    public void setDescription(String description) {
-        this.description = description;
-    }
-
-    public String getImage() {
-        return image;
-    }
-
-    public void setImage(String image) {
-        this.image = image;
-    }
-
-    public int getCategoryId() {
-        return categoryId;
-    }
-
-    public void setCategoryId(int categoryId) {
-        this.categoryId = categoryId;
-    }
-
-    public boolean isHidden() {
-        return hidden;
-    }
-
-    public void setHidden(boolean hidden) {
-        this.hidden = hidden;
-    }
-
-    public String getCreatedAt() {
-        return createdAt;
-    }
-
-    public void setCreatedAt(String createdAt) {
-        this.createdAt = createdAt;
-    }
+    public String getCreatedAt() { return createdAt; }
+    public void setCreatedAt(String createdAt) { this.createdAt = createdAt; }
 }

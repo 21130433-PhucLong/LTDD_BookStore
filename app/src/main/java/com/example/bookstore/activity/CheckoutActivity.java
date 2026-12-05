@@ -20,7 +20,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.material.textfield.TextInputLayout;
 import com.example.bookstore.R;
-import com.example.bookstore.data.DatabaseHelper;
+import com.example.bookstore.data.AppRepository;
 import com.example.bookstore.model.CartItem;
 import com.example.bookstore.model.Order;
 import com.example.bookstore.model.User;
@@ -55,7 +55,7 @@ public class CheckoutActivity extends AppCompatActivity {
     private LinearLayout llSummary;
     private Button btnPlaceOrder;
 
-    private DatabaseHelper db;
+    private AppRepository db;
     private int userId;
     private long subtotal;           // tiền hàng
     private Voucher appliedVoucher;  // mã đang áp dụng, null nếu chưa dùng
@@ -70,7 +70,7 @@ public class CheckoutActivity extends AppCompatActivity {
         UiUtil.setupBackToolbar(this, R.string.title_checkout);
 
         initViews();
-        db = DatabaseHelper.getInstance(this);
+        db = AppRepository.getInstance(this);
         userId = new SessionManager(this).getUserId();
 
         List<CartItem> items = db.getCartItems(userId);
@@ -314,11 +314,11 @@ public class CheckoutActivity extends AppCompatActivity {
 
         btnPlaceOrder.setEnabled(true);
         int messageRes;
-        if (result == DatabaseHelper.ORDER_ERR_EMPTY_CART) {
+        if (result == AppRepository.ORDER_ERR_EMPTY_CART) {
             messageRes = R.string.error_order_empty_cart;
-        } else if (result == DatabaseHelper.ORDER_ERR_STOCK) {
+        } else if (result == AppRepository.ORDER_ERR_STOCK) {
             messageRes = R.string.error_order_stock;
-        } else if (result == DatabaseHelper.ORDER_ERR_VOUCHER) {
+        } else if (result == AppRepository.ORDER_ERR_VOUCHER) {
             messageRes = R.string.error_order_voucher;
             applyVoucher(); // kiểm tra lại để hiện lý do cụ thể ở ô mã giảm giá
         } else {

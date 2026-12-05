@@ -72,6 +72,10 @@
             android:name=".activity.WishlistActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".activity.AdminStatsActivity"
+            android:exported="false" />
+
     </application>
 
 </manifest>
