@@ -27,9 +27,6 @@ import com.google.firebase.auth.FirebaseAuthUserCollisionException;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.auth.UserProfileChangeRequest;
 
-/**
- * Màn hình đăng ký: kiểm tra form, tạo tài khoản trên Firebase, rồi tạo hồ sơ cục bộ (tên, số điện thoại).
- */
 public class RegisterActivity extends AppCompatActivity {
 
     private TextInputLayout tilFullName;

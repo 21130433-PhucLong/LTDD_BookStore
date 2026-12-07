@@ -19,6 +19,7 @@ import com.example.bookstore.activity.LoginActivity;
 import com.example.bookstore.activity.OrderListActivity;
 import com.example.bookstore.data.AppRepository;
 import com.example.bookstore.model.User;
+import com.example.bookstore.util.AuthHelper;
 import com.example.bookstore.util.SessionManager;
 import com.example.bookstore.activity.WishlistActivity;
 
@@ -81,7 +82,7 @@ public class AccountFragment extends Fragment {
             public void onClick(View v) {
                 // Xóa phiên đăng nhập rồi về màn hình đăng nhập
                 new SessionManager(requireContext()).logout();
-                com.example.bookstore.util.AuthHelper.auth().signOut();
+                AuthHelper.auth().signOut();
                 Intent intent = new Intent(requireActivity(), LoginActivity.class);
                 // Xóa toàn bộ back stack, Login trở thành màn hình đầu tiên
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);

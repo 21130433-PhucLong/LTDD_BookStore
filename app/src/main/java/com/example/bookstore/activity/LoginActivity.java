@@ -25,9 +25,7 @@ import com.google.firebase.auth.AuthResult;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 
-/**
- * Màn hình đăng nhập: kiểm tra form, xác thực bằng Firebase, rồi nối với hồ sơ cục bộ.
- */
+//Màn hình đăng nhập: kiểm tra form, xác thực bằng Firebase, rồi nối với hồ sơ cục bộ.
 public class LoginActivity extends AppCompatActivity {
 
     private static final String TAG = "LoginActivity";
@@ -99,7 +97,9 @@ public class LoginActivity extends AppCompatActivity {
         tvForgotPassword.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                Toast.makeText(LoginActivity.this, R.string.msg_feature_coming, Toast.LENGTH_SHORT).show();
+                Intent intent = new Intent(LoginActivity.this, ForgotPasswordActivity.class);
+                intent.putExtra(ForgotPasswordActivity.EXTRA_EMAIL, edtEmail.getText().toString().trim());
+                startActivity(intent);
             }
         });
     }

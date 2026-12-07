@@ -24,7 +24,7 @@
     <string name="error_phone_invalid">Số điện thoại gồm 10 số, bắt đầu bằng 0</string>
     <string name="error_confirm_empty">Vui lòng nhập lại mật khẩu</string>
     <string name="error_confirm_not_match">Mật khẩu nhập lại không khớp</string>
-    <string name="msg_register_success">Đăng ký thành công, hãy đăng nhập</string>
+    <string name="msg_register_success">Đăng ký thành công, hãy kiểm tra email để xác minh đăng nhập</string>
     <string name="msg_feature_coming">Tính năng đang được phát triển</string>
     <string name="welcome_user">Xin chào, %1$s</string>
     <string name="btn_logout">Đăng xuất</string>
@@ -245,5 +245,20 @@
     <string name="auth_error_unknown">Có lỗi xảy ra, vui lòng thử lại</string>
     <string name="auth_error_profile">Không tạo được hồ sơ người dùng, vui lòng thử lại</string>
     <string name="msg_google_only_account">Tài khoản đăng nhập bằng Google không có mật khẩu để đổi</string>
+
+    <string name="title_forgot_password">Quên mật khẩu</string>
+    <string name="forgot_intro">Nhập email đã đăng ký, chúng tôi sẽ gửi liên kết để bạn đặt lại mật khẩu.</string>
+    <string name="btn_send_reset">Gửi liên kết đặt lại</string>
+    <string name="msg_reset_sent">Nếu email này đã đăng ký, một liên kết đặt lại mật khẩu đã được gửi. Hãy kiểm tra hộp thư (cả mục Spam).</string>
+    <string name="verify_status_ok">Email đã xác minh</string>
+    <string name="verify_status_no">Email chưa xác minh</string>
+    <string name="btn_resend_verify">Gửi lại email xác minh</string>
+    <string name="btn_check_verified">Tôi đã xác minh</string>
+    <string name="msg_verify_sent">Đã gửi email xác minh, hãy kiểm tra hộp thư</string>
+    <string name="msg_verify_still_no">Email vẫn chưa được xác minh</string>
+    <string name="msg_verify_done">Đã xác minh email</string>
+    <string name="dialog_verify_title">Cần xác minh email</string>
+    <string name="dialog_verify_message">Bạn cần xác minh email trước khi đặt hàng. Hãy mở email xác minh đã gửi cho bạn.</string>
+
 
 </resources>

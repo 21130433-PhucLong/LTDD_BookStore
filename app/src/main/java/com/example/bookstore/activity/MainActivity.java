@@ -228,7 +228,7 @@ public class MainActivity extends AppCompatActivity implements CategoryFragment.
         outState.putString(STATE_KEYWORD, searchKeyword);
     }
 
-    // ---------------- Theo dõi trạng thái đăng nhập Firebase ----------------
+    //---Theo dõi trạng thái đăng nhập Firebase---
 
     // Nếu phiên Firebase mất (đăng xuất, tài khoản bị xóa/khóa...) thì đưa người dùng về màn hình đăng nhập
     private final FirebaseAuth.AuthStateListener authListener = new FirebaseAuth.AuthStateListener() {
