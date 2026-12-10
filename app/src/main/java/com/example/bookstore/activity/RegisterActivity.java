@@ -173,6 +173,11 @@ public class RegisterActivity extends AppCompatActivity {
             repo.updateProfile(local.getId(), fullName, phone, address);
         }
 
+        // Gửi email xác minh (không chờ kết quả, người dùng có thể gửi lại trong tab Tài khoản)
+        if (firebaseUser != null) {
+            firebaseUser.sendEmailVerification();
+        }
+
         auth.signOut(); // đăng ký xong quay về Login để đăng nhập
         Intent intent = new Intent(RegisterActivity.this, LoginActivity.class);
         intent.putExtra("email", email);

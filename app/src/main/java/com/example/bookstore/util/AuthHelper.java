@@ -75,4 +75,14 @@ public class AuthHelper {
         }
         return context.getString(R.string.auth_error_unknown);
     }
+
+    // Được đặt hàng khi đã xác minh email; quản trị viên được miễn
+    public static boolean isEmailVerifiedOrAdmin(Context context) {
+        FirebaseUser user = auth().getCurrentUser();
+        if (user == null) {
+            return false;
+        }
+        return user.isEmailVerified() || AdminUtil.isCurrentUserAdmin(context);
+    }
+
 }

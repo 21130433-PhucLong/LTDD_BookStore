@@ -34,6 +34,11 @@ import com.example.bookstore.util.WindowUtil;
 
 import java.util.List;
 
+import com.google.android.gms.tasks.OnCompleteListener;
+import com.google.android.gms.tasks.Task;
+import com.google.firebase.auth.FirebaseUser;
+import com.example.bookstore.util.AuthHelper;
+
 /** Màn hình đặt hàng: nhập thông tin giao hàng, chọn thanh toán, xem tổng tiền và xác nhận đơn. */
 public class CheckoutActivity extends AppCompatActivity {
 
@@ -297,6 +302,12 @@ public class CheckoutActivity extends AppCompatActivity {
             return;
         }
 
+        // Chưa xác minh email thì chưa cho đặt hàng (quản trị viên được miễn)
+        if (!AuthHelper.isEmailVerifiedOrAdmin(this)) {
+            showVerifyEmailDialog();
+            return;
+        }
+
         String payment = (rgPayment.getCheckedRadioButtonId() == R.id.rbBank)
                 ? Order.PAYMENT_BANK : Order.PAYMENT_COD;
         String voucherCode = appliedVoucher == null ? null : appliedVoucher.getCode();
@@ -332,4 +343,62 @@ public class CheckoutActivity extends AppCompatActivity {
         super.onSaveInstanceState(outState);
         outState.putString(STATE_VOUCHER, appliedVoucher == null ? "" : appliedVoucher.getCode());
     }
+
+    // ---------------- Yêu cầu xác minh email ----------------
+
+    private void showVerifyEmailDialog() {
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.dialog_verify_title)
+                .setMessage(R.string.dialog_verify_message)
+                .setPositiveButton(R.string.btn_check_verified, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        recheckVerification();
+                    }
+                })
+                .setNeutralButton(R.string.btn_resend_verify, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        resendVerification();
+                    }
+                })
+                .setNegativeButton(R.string.btn_close, null)
+                .show();
+    }
+
+    private void resendVerification() {
+        FirebaseUser user = AuthHelper.auth().getCurrentUser();
+        if (user == null) {
+            return;
+        }
+        user.sendEmailVerification().addOnCompleteListener(this, new OnCompleteListener<Void>() {
+            @Override
+            public void onComplete(@NonNull Task<Void> task) {
+                Toast.makeText(CheckoutActivity.this,
+                        task.isSuccessful() ? getString(R.string.msg_verify_sent)
+                                : AuthHelper.toMessage(CheckoutActivity.this, task.getException()),
+                        Toast.LENGTH_LONG).show();
+            }
+        });
+    }
+
+    // Tải lại thông tin tài khoản; đã xác minh thì đặt hàng luôn
+    private void recheckVerification() {
+        FirebaseUser user = AuthHelper.auth().getCurrentUser();
+        if (user == null) {
+            return;
+        }
+        user.reload().addOnCompleteListener(this, new OnCompleteListener<Void>() {
+            @Override
+            public void onComplete(@NonNull Task<Void> task) {
+                if (AuthHelper.isEmailVerifiedOrAdmin(CheckoutActivity.this)) {
+                    placeOrder();
+                } else {
+                    Toast.makeText(CheckoutActivity.this, R.string.msg_verify_still_no,
+                            Toast.LENGTH_SHORT).show();
+                }
+            }
+        });
+    }
+
 }

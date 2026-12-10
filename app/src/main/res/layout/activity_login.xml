@@ -105,6 +105,21 @@
             android:layout_marginTop="16dp"
             android:text="@string/btn_login" />
 
+        <TextView
+            style="@style/TextSub"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/label_or" />
+
+        <Button
+            android:id="@+id/btnGoogle"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="8dp"
+            android:text="@string/btn_google_login" />
+
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

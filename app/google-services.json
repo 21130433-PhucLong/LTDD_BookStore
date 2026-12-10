@@ -12,7 +12,20 @@
           "package_name": "com.example.bookstore"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "727409783257-fs0eplfk60oc4udlnnesfc6v2s75lpvd.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.bookstore",
+            "certificate_hash": "652607433044312683d62840c403280a180bc56f"
+          }
+        },
+        {
+          "client_id": "727409783257-oqebvd37otn69d3fetf25f3gd7apqubn.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyBsSW5QMChf3nu5pgVT4va1a2GVJn-pj_Q"
@@ -20,7 +33,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "727409783257-oqebvd37otn69d3fetf25f3gd7apqubn.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }

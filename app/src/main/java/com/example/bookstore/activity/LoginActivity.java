@@ -25,6 +25,24 @@ import com.google.firebase.auth.AuthResult;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 
+import android.os.CancellationSignal;
+
+import androidx.core.content.ContextCompat;
+import androidx.credentials.Credential;
+import androidx.credentials.CredentialManager;
+import androidx.credentials.CredentialManagerCallback;
+import androidx.credentials.CustomCredential;
+import androidx.credentials.GetCredentialRequest;
+import androidx.credentials.GetCredentialResponse;
+import androidx.credentials.exceptions.GetCredentialCancellationException;
+import androidx.credentials.exceptions.GetCredentialException;
+import androidx.credentials.exceptions.NoCredentialException;
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption;
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
+import com.google.firebase.auth.AuthCredential;
+import com.google.firebase.auth.GoogleAuthProvider;
+
+
 //Màn hình đăng nhập: kiểm tra form, xác thực bằng Firebase, rồi nối với hồ sơ cục bộ.
 public class LoginActivity extends AppCompatActivity {
 
@@ -40,6 +58,8 @@ public class LoginActivity extends AppCompatActivity {
     private TextView tvGoRegister;
 
     private FirebaseAuth auth;
+
+    private Button btnGoogle;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -67,6 +87,7 @@ public class LoginActivity extends AppCompatActivity {
         btnLogin = findViewById(R.id.btnLogin);
         tvForgotPassword = findViewById(R.id.tvForgotPassword);
         tvGoRegister = findViewById(R.id.tvGoRegister);
+        btnGoogle = findViewById(R.id.btnGoogle);
     }
 
     // Nhận email từ màn hình đăng ký (nếu có) để điền sẵn
@@ -102,11 +123,90 @@ public class LoginActivity extends AppCompatActivity {
                 startActivity(intent);
             }
         });
+
+        btnGoogle.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                signInWithGoogle();
+            }
+        });
+
     }
 
-    // Khóa nút trong lúc chờ Firebase trả lời để tránh bấm hai lần
+    // Khóa các nút trong lúc chờ để tránh bấm hai lần
     private void setLoading(boolean loading) {
         btnLogin.setEnabled(!loading);
+        btnGoogle.setEnabled(!loading);
+    }
+
+    // ---------------- Đăng nhập bằng Google (Credential Manager) ----------------
+
+    // Hiện bảng chọn tài khoản Google của hệ thống; người dùng chọn xong sẽ nhận về một ID token
+    private void signInWithGoogle() {
+        setLoading(true);
+        CredentialManager credentialManager = CredentialManager.create(this);
+        // default_web_client_id do plugin google-services sinh ra từ file google-services.json
+        GetSignInWithGoogleOption option = new GetSignInWithGoogleOption.Builder(
+                getString(R.string.default_web_client_id)).build();
+        GetCredentialRequest request = new GetCredentialRequest.Builder()
+                .addCredentialOption(option)
+                .build();
+
+        credentialManager.getCredentialAsync(
+                this,
+                request,
+                new CancellationSignal(),
+                ContextCompat.getMainExecutor(this),
+                new CredentialManagerCallback<GetCredentialResponse, GetCredentialException>() {
+                    @Override
+                    public void onResult(GetCredentialResponse result) {
+                        handleGoogleCredential(result.getCredential());
+                    }
+
+                    @Override
+                    public void onError(@NonNull GetCredentialException e) {
+                        setLoading(false);
+                        Log.e(TAG, "Đăng nhập Google lỗi", e);
+                        int messageRes = R.string.msg_google_error;
+                        if (e instanceof GetCredentialCancellationException) {
+                            messageRes = R.string.msg_google_cancelled;
+                        } else if (e instanceof NoCredentialException) {
+                            messageRes = R.string.msg_google_no_account;
+                        }
+                        Toast.makeText(LoginActivity.this, messageRes, Toast.LENGTH_LONG).show();
+                    }
+                });
+    }
+
+    // Lấy ID token Google ra khỏi thông tin xác thực nhận về
+    private void handleGoogleCredential(Credential credential) {
+        if (credential instanceof CustomCredential
+                && GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL.equals(credential.getType())) {
+            GoogleIdTokenCredential googleCredential = GoogleIdTokenCredential.createFrom(credential.getData());
+            firebaseAuthWithGoogle(googleCredential.getIdToken());
+        } else {
+            setLoading(false);
+            Toast.makeText(this, R.string.msg_google_error, Toast.LENGTH_LONG).show();
+        }
+    }
+
+    // Đổi ID token của Google thành tài khoản Firebase, rồi đi tiếp như đăng nhập thường
+    private void firebaseAuthWithGoogle(String idToken) {
+        AuthCredential firebaseCredential = GoogleAuthProvider.getCredential(idToken, null);
+        auth.signInWithCredential(firebaseCredential).addOnCompleteListener(this, new OnCompleteListener<AuthResult>() {
+            @Override
+            public void onComplete(@NonNull Task<AuthResult> task) {
+                setLoading(false);
+                if (task.isSuccessful()) {
+                    finishLogin(auth.getCurrentUser());
+                } else {
+                    Log.w(TAG, "Firebase từ chối ID token", task.getException());
+                    Toast.makeText(LoginActivity.this,
+                            AuthHelper.toMessage(LoginActivity.this, task.getException()),
+                            Toast.LENGTH_LONG).show();
+                }
+            }
+        });
     }
 
     // Kiểm tra dữ liệu nhập rồi gửi lên Firebase

@@ -260,5 +260,10 @@
     <string name="dialog_verify_title">Cần xác minh email</string>
     <string name="dialog_verify_message">Bạn cần xác minh email trước khi đặt hàng. Hãy mở email xác minh đã gửi cho bạn.</string>
 
+    <string name="btn_google_login">Đăng nhập bằng Google</string>
+    <string name="label_or">hoặc</string>
+    <string name="msg_google_cancelled">Đã hủy đăng nhập Google</string>
+    <string name="msg_google_no_account">Máy chưa có tài khoản Google, hãy thêm tài khoản rồi thử lại</string>
+    <string name="msg_google_error">Đăng nhập Google thất bại, vui lòng thử lại</string>
 
 </resources>
